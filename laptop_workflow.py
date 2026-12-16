@@ -45,6 +45,17 @@ def agent(state):
         "messages": [response]
     }
 
+result = app.invoke({
+    "messages": [
+        {
+            "role": "user",
+            "content": "Find laptops under €1000"
+        }
+    ]
+})
+
+print(result["messages"][-1].content)
+
 #   1. The user sends a message.
 # 2. The LLM analyses the request.
 # 3. The LLM decides whether a tool is required.
