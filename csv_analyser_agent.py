@@ -104,3 +104,30 @@ Rules:
 - Do not claim that you ran SQL or arbitrary Python code. The app provides controlled pandas-based analysis tools.
 - Keep the final answer clear and beginner-friendly.
 """.strip()
+
+def _json_value(value: Any) -> Any:
+    """Convert pandas/numpy values into JSON-compatible Python values."""
+    if pd.isna(value):
+        return None
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    if hasattr(value, "item"):
+        try:
+            return value.item()
+        except (ValueError, AttributeError):
+            pass
+    return value
+
+
+def _records(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    return [
+        {str(key): _json_value(value) for key, value in row.items()}
+        for row in frame.to_dict(orient="records")
+    ]
+
+
+def _require_column(df: pd.DataFrame, column: str) -> None:
+    if column not in df.columns:
+        raise ValueError(
+            f"Unknown column: {column!r}. Available columns: {list(map(str, df.columns))}"
+        )
